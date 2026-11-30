@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'modules' / 'user-registration'))
+CATALOG_PATH = (Path(__file__).resolve().parent.parent/ "modules"/ "user-registration")
+sys.path.insert(0, str(CATALOG_PATH))
 from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
 
 
