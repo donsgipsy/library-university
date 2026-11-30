@@ -1,21 +1,47 @@
-"""Локальное меню для проверки модуля закладок."""
-
 import sqlite3
 import sys
 from pathlib import Path
+from modules.bookmarks.database import Database
+from modules.bookmarks.repository import BookmarkRepository
+from modules.bookmarks.service import BookmarksService
 
 APP_DIR = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(APP_DIR.parent))
 
-from modules.bookmarks.database import Database
-from modules.bookmarks.repository import BookmarkRepository
-from modules.bookmarks.service import BookmarksService
-
 CATALOG_PATH = (Path(__file__).resolve().parent.parent/ "modules"/ "user-registration")
 sys.path.insert(0, str(CATALOG_PATH))
 from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
 
+CATALOG_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "modules"
+    / "material-catalog"
+)
+
+sys.path.insert(0, str(CATALOG_PATH))
+from catalog import CatalogError, get_catalog, get_material
+
+def handle_catalog():
+    try:
+        query = input('Поиск (Enter — все материалы): ').strip()
+        category = input('Категория (Enter — все): ').strip()
+        author = input('Автор (Enter — все): ').strip()
+        date_from = input('Дата с YYYY-MM-DD (Enter — без ограничения): ').strip()
+        date_to = input('Дата по YYYY-MM-DD (Enter — без ограничения): ').strip()
+        materials = get_catalog(query=query, category=category, author=author,
+                                date_from=date_from, date_to=date_to)
+        for item in materials:
+            print(f"{item['id']}: {item['title']} — {item['author']} ({item['published_at']})")
+        if not materials:
+            print('Материалы не найдены')
+            return
+        material_id = input('ID для просмотра (Enter — назад): ').strip()
+        if material_id:
+            material = get_material(material_id)
+            print(f"\n{material['title']}\n{material['content']}")
+    except CatalogError as exc:
+        print(f'Ошибка каталога: {exc}')
 
 def handle_registration(service):
     phone = input('Номер телефона (+79991234567): ').strip()
@@ -31,7 +57,6 @@ def handle_registration(service):
 
 
 def handle_bookmarks(service):
-    """Выполнить одну операцию с закладками указанного пользователя."""
     user_id = int(input('ID пользователя: '))
     action = input('1 — добавить, 2 — показать, 3 — удалить: ').strip()
     if action == '2':
@@ -57,11 +82,11 @@ def main():
     try:
         service = BookmarksService(BookmarkRepository(database.connection))
         while True:
-            print('\nГлавное меню\n1. Закладки\n2. Регистрация\n0. Выход')
+            print('\nГлавное меню\n1. Закладки\n2. Регистрация\n3. Каталог\n0. Выход')
             choice = input('Выберите действие: ').strip()
             if choice == '0':
                 break
-            if choice not in ['1', '2']:
+            if choice not in ['1', '2', '3']:
                 print('Неизвестный пункт меню')
                 continue
             elif choice == "1":
@@ -75,13 +100,14 @@ def main():
                 new_session = handle_registration(service)
                 if new_session is not None:
                     session = new_session
+            elif choice == '3':
+                handle_catalog()
 
             
     except (EOFError, KeyboardInterrupt):
         print()
     finally:
         database.close()
-
 
 
 if __name__ == '__main__':
