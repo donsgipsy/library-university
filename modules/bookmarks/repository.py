@@ -1,4 +1,4 @@
-from model import Bookmark
+from .model import Bookmark
 
 class BookmarkRepository:
     def __init__(self, connection):

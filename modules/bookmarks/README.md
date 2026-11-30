@@ -71,18 +71,23 @@ bookmarks/
 
 При попытке повторно добавить существующую закладку или удалить несуществующую закладку возникает ошибка `ValueError`.
 
-## Запуск тестов
+## Запуск меню закладок
 
-Для запуска автоматических тестов необходимо перейти в корневую папку модуля `bookmarks`:
+Из корня репозитория:
 
 ```bash
-cd /library-university/modules/bookmarks
+python3 integration/app.py
 ```
 
-Выполнить команду:
+Для локальной проверки используются положительные числовые ID, например ID
+пользователя `1` и ID материала `10`. Закладки сохраняются в `integration/bookmarks-demo.db`.
+
+## Запуск тестов
+
+Из корня репозитория:
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s modules/bookmarks/tests -v
 ```
 
 Тесты проверяют:

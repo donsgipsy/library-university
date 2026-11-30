@@ -2,8 +2,8 @@
 import unittest
 import sqlite3
 
-from repository import BookmarkRepository
-from service import BookmarksService
+from modules.bookmarks.repository import BookmarkRepository
+from modules.bookmarks.service import BookmarksService
 
 
 class TestBookmarksService(unittest.TestCase):

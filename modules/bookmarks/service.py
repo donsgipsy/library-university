@@ -1,5 +1,4 @@
-
-from repository import BookmarkRepository
+from .repository import BookmarkRepository
 
 
 class BookmarksService:

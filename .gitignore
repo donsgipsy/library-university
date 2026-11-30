@@ -8,4 +8,6 @@ Thumbs.db
 .idea/
 .vscode/
 
-__pycahe__
+__pycache__/
+/integration/bookmarks-demo.db
+/integration/bookmarks-demo.db-*
