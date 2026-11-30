@@ -68,6 +68,8 @@ def _validate_material(item, index):
     for field in TEXT_FIELDS:
         if not isinstance(item[field], str):
             raise DataFileError(f"{label}: поле '{field}' должно быть строкой.")
+    if item["status"] == DRAFT and item["published_at"] is None:
+        return
     if not isinstance(item["published_at"], str):
         raise DataFileError(f"{label}: дата публикации должна быть строкой ГГГГ-ММ-ДД.")
     try:

@@ -23,7 +23,7 @@ class MaterialValidator:
             if ext not in cls.allowed_extensions: 
                 raise ValidationError(
                     f'ошибка: недопустимый формат файла {ext}'
-                    f'допустимые форматы: {','.join(sorted(cls.allowed_extensions))}'
+                    f" допустимые форматы: {', '.join(sorted(cls.allowed_extensions))}"
                 )
             size = os.path.getsize(file_path)
             if size> cls.max_file_size: 

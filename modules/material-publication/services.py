@@ -21,6 +21,7 @@ class MaterialPublicationService:
             content=content.strip(),
             description=description.strip() if description else '',
             category=category.strip(),
+            files=list(files or []),
             status='draft'
         )
         self._materials[material.id] = material
@@ -34,7 +35,7 @@ class MaterialPublicationService:
             raise ValidationError('ошибка: материал уже опубликован')
         from datetime import datetime
         material.status = 'published'
-        material.published_at = datetime.now()
+        material.published_at = datetime.now().strftime('%Y-%m-%d')
         return material
     def get_material(self, material_id: int) -> Optional[Material]:
         return self._materials.get(material_id)
