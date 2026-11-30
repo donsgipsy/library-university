@@ -12,6 +12,23 @@ from modules.bookmarks.database import Database
 from modules.bookmarks.repository import BookmarkRepository
 from modules.bookmarks.service import BookmarksService
 
+CATALOG_PATH = (Path(__file__).resolve().parent.parent/ "modules"/ "user-registration")
+sys.path.insert(0, str(CATALOG_PATH))
+from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
+
+
+def handle_registration(service):
+    phone = input('Номер телефона (+79991234567): ').strip()
+    try:
+        service.request_code(phone)
+        code = input('Код из SMS: ').strip()
+        session = service.confirm(phone, code)
+        print(f'Пользователь зарегистрирован, ID: {session.user.id}')
+        return session
+    except RegistrationError as exc:
+        print(f'Ошибка регистрации: {exc}')
+        return None
+
 
 def handle_bookmarks(service):
     """Выполнить одну операцию с закладками указанного пользователя."""
@@ -40,24 +57,31 @@ def main():
     try:
         service = BookmarksService(BookmarkRepository(database.connection))
         while True:
-            print('\nГлавное меню\n1. Закладки\n0. Выход')
+            print('\nГлавное меню\n1. Закладки\n2. Регистрация\n0. Выход')
             choice = input('Выберите действие: ').strip()
             if choice == '0':
                 break
-            if choice != '1':
+            if choice not in ['1', '2']:
                 print('Неизвестный пункт меню')
                 continue
+            elif choice == "1":
+                try:
+                    handle_bookmarks(service)
+                except (ValueError, sqlite3.Error) as exc:
+                    print(f'Ошибка закладок: {exc}')
+                except OverflowError:
+                    print('Ошибка закладок: слишком большой ID')
+            elif choice == '2':
+                new_session = handle_registration(service)
+                if new_session is not None:
+                    session = new_session
 
-            try:
-                handle_bookmarks(service)
-            except (ValueError, sqlite3.Error) as exc:
-                print(f'Ошибка закладок: {exc}')
-            except OverflowError:
-                print('Ошибка закладок: слишком большой ID')
+            
     except (EOFError, KeyboardInterrupt):
         print()
     finally:
         database.close()
+
 
 
 if __name__ == '__main__':
