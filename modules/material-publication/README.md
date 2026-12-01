@@ -32,3 +32,8 @@
 ```bash
 cd modules/material-publication
 python3 main.py
+```
+
+## Запуск через общее меню
+
+Запустите `python3 -B integration/app.py` из корня репозитория и выберите пункт `4` «Публикация материала». Черновики и публикации хранятся в памяти до выхода. [Проверки интеграции](../../integration/README.md).
