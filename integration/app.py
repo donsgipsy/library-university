@@ -1,26 +1,27 @@
+"""Общее меню библиотеки."""
+
 import sqlite3
 import sys
 from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = APP_DIR.parent
+MODULES_DIR = PROJECT_DIR / 'modules'
+
+if not __package__:
+    sys.path.insert(0, str(PROJECT_DIR))
+
+for directory in ('user-registration', 'material-catalog', 'material-publication'):
+    sys.path.insert(0, str(MODULES_DIR / directory))
+
+from catalog import CatalogError, get_catalog, get_material
 from modules.bookmarks.database import Database
 from modules.bookmarks.repository import BookmarkRepository
 from modules.bookmarks.service import BookmarksService
-
-APP_DIR = Path(__file__).resolve().parent
-if not __package__:
-    sys.path.insert(0, str(APP_DIR.parent))
-
-CATALOG_PATH = (Path(__file__).resolve().parent.parent/ "modules"/ "user-registration")
-sys.path.insert(0, str(CATALOG_PATH))
 from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
+from services import MaterialPublicationService
+from validators import ValidationError
 
-CATALOG_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "modules"
-    / "material-catalog"
-)
-
-sys.path.insert(0, str(CATALOG_PATH))
-from catalog import CatalogError, get_catalog, get_material
 
 def handle_catalog():
     try:
@@ -43,6 +44,7 @@ def handle_catalog():
     except CatalogError as exc:
         print(f'Ошибка каталога: {exc}')
 
+
 def handle_registration(service):
     phone = input('Номер телефона (+79991234567): ').strip()
     try:
@@ -54,6 +56,22 @@ def handle_registration(service):
     except RegistrationError as exc:
         print(f'Ошибка регистрации: {exc}')
         return None
+
+
+def handle_publication(service):
+    try:
+        title = input('Название: ')
+        content = input('Содержание: ')
+        description = input('Описание: ')
+        category = input('Категория: ')
+        files = [path.strip() for path in input('Пути к файлам через запятую: ').split(',') if path.strip()]
+        material = service.save_draft(title, content, description, category, files)
+        print(f'Черновик создан, ID: {material.id}')
+        if input('Опубликовать? (y/n): ').strip().lower() == 'y':
+            service.publish_material(material.id)
+            print('Материал опубликован')
+    except (ValidationError, OSError) as exc:
+        print(f'Ошибка публикации: {exc}')
 
 
 def handle_bookmarks(service):
@@ -80,30 +98,37 @@ def handle_bookmarks(service):
 def main():
     database = Database(str(APP_DIR / 'bookmarks-demo.db'))
     try:
-        service = BookmarksService(BookmarkRepository(database.connection))
+        bookmarks_service = BookmarksService(BookmarkRepository(database.connection))
+        registration_service = RegistrationService(ConsoleSmsGateway())
+        publication_service = MaterialPublicationService()
+
         while True:
-            print('\nГлавное меню\n1. Закладки\n2. Регистрация\n3. Каталог\n0. Выход')
+            print(
+                '\nГлавное меню\n'
+                '1. Закладки\n'
+                '2. Регистрация\n'
+                '3. Каталог\n'
+                '4. Публикация материала\n'
+                '0. Выход'
+            )
             choice = input('Выберите действие: ').strip()
             if choice == '0':
                 break
-            if choice not in ['1', '2', '3']:
-                print('Неизвестный пункт меню')
-                continue
-            elif choice == "1":
+            if choice == '1':
                 try:
-                    handle_bookmarks(service)
+                    handle_bookmarks(bookmarks_service)
                 except (ValueError, sqlite3.Error) as exc:
                     print(f'Ошибка закладок: {exc}')
                 except OverflowError:
                     print('Ошибка закладок: слишком большой ID')
             elif choice == '2':
-                new_session = handle_registration(service)
-                if new_session is not None:
-                    session = new_session
+                handle_registration(registration_service)
             elif choice == '3':
                 handle_catalog()
-
-            
+            elif choice == '4':
+                handle_publication(publication_service)
+            else:
+                print('Неизвестный пункт меню')
     except (EOFError, KeyboardInterrupt):
         print()
     finally:
