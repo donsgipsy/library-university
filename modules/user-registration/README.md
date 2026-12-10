@@ -25,10 +25,10 @@ python modules/user-registration/registration.py
 
 Введите, например, `+79991234567` и затем код, показанный демонстрационным шлюзом. Можно вводить неверные данные и запросить повторную отправку словом `новый`. Для выхода на запросе номера введите `exit`.
 
-Проверка автоматических сценариев:
+Проверка автоматических сценариев из [tests/test_registration.py](../../tests/test_registration.py):
 
 ```text
-python -m unittest discover -s modules/user-registration -p "test_*.py"
+python -B -m unittest discover -s tests -p "test_registration.py"
 ```
 
 ## Текущее состояние и ограничения

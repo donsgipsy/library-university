@@ -5,8 +5,11 @@
 | Участник | Модуль другого разработчика | Тест-кейсы | Тестовые данные | Результаты |
 | --- | --- | --- | --- | --- |
 | Гринь Вероника | Каталог материалов Филимоновой Евгении | [16 сценариев каталога](manual/test-cases/grin.md) | [Наборы CAT-BASE и CAT-FILE](manual/test-data/grin-catalog.md) | [Журнал прогонов и дефекты](manual/test-results/grin-run-01.md) |
+| Лушникова Анна | Публикация материалов Хоптяной Марии | [Сценарии и покрытие](manual/test-cases/lushnikova.md) | [Предусловия и данные](manual/test-cases/lushnikova.md#предусловия-и-тестовые-данные) | [Журнал прогона](manual/test-results/lushnikova-run-01.md) |
 
-Для воспроизведения исходного прогона используйте отдельную копию [коммита ПЗ № 6](https://github.com/donsgipsy/library-university/commit/cf804252525f1a54dab78baec8037dd575377988). Запуск общего меню описан в [integration/README.md](../integration/README.md). В тестовой копии допускается создание отдельной базы `integration/bookmarks-demo.db`. Инструкции для каждого сценария указаны в тест-кейсах.
+По модулю публикации доступны [отчёт Лушниковой Анны](../docs/md/lushnikova-report.md), [BUG-PUB-01](manual/bug-reports/BUG-PUB-01.md) и [BUG-PUB-02](manual/bug-reports/BUG-PUB-02.md).
+
+Для воспроизведения прогона каталога используйте отдельную копию [коммита ПЗ № 6](https://github.com/donsgipsy/library-university/commit/cf804252525f1a54dab78baec8037dd575377988). Запуск общего меню описан в [integration/README.md](../integration/README.md). В тестовой копии допускается создание отдельной базы `integration/bookmarks-demo.db`. Инструкции для каждого сценария указаны в тест-кейсах.
 
 ## Сквозной сценарий
 
@@ -18,4 +21,12 @@
 
 ```bash
 python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
+```
+
+## Автоматические проверки регистрации
+
+[Тесты регистрации](test_registration.py) запускаются из корня репозитория.
+
+```bash
+python3 -B -m unittest discover -s tests -p test_registration.py -v
 ```
