@@ -4,16 +4,18 @@
 
 | Участник | Модуль другого разработчика | Тест-кейсы | Тестовые данные | Результаты |
 | --- | --- | --- | --- | --- |
-| Гринь Вероника | Каталог материалов Филимоновой Евгении | [Каталог](manual/test-cases/grin.md), [публикация и поиск](manual/test-cases/grin-e2e.md) | [Наборы CAT-BASE и CAT-FILE](manual/test-data/grin-catalog.md) | [Журнал прогонов и дефекты](manual/test-results/grin-run-01.md) |
+| Гринь Вероника | Каталог материалов Филимоновой Евгении | [16 сценариев каталога](manual/test-cases/grin.md) | [Наборы CAT-BASE и CAT-FILE](manual/test-data/grin-catalog.md) | [Журнал прогонов и дефекты](manual/test-results/grin-run-01.md) |
 
 Для воспроизведения исходного прогона используйте отдельную копию [коммита ПЗ № 6](https://github.com/donsgipsy/library-university/commit/cf804252525f1a54dab78baec8037dd575377988). Запуск общего меню описан в [integration/README.md](../integration/README.md). В тестовой копии допускается создание отдельной базы `integration/bookmarks-demo.db`. Инструкции для каждого сценария указаны в тест-кейсах.
 
+## Сквозной сценарий
+
+Сценарий «публикация → каталог» затрагивает два модуля и относится к командной части ПЗ № 7. [Описание](manual/test-cases/grin-e2e.md) и [результат технического прогона](manual/test-results/grin-e2e-run-01.md).
+
 ## Автоматические проверки закладок
 
-[Модульные тесты закладок](unit/bookmarks/test_bookmarks.py) используют стандартную библиотеку `unittest` и SQLite в памяти. Команда из корня репозитория:
+[Ранее написанные тесты закладок](test_bookmarks.py) проверяют операции модуля закладок. Для запуска используются стандартная библиотека `unittest` и SQLite в памяти. Команда из корня репозитория:
 
 ```bash
-python3 -B -m unittest discover -s tests/unit/bookmarks -v
+python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
 ```
-
-[Снимок прогона из ПЗ № 5](unit/bookmarks/image.png).

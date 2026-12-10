@@ -89,7 +89,7 @@ print(
 
 ```bash
 python3 -B -m unittest discover -s integration -p 'test_interfaces.py' -v
-python3 -B -m unittest discover -s tests/unit/bookmarks -v
+python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
 python3 -B -m unittest discover -s modules/user-registration -v
 python3 -B -m unittest discover -s modules/material-catalog/tests -v
 ```
