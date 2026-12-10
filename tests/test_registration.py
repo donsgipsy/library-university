@@ -1,6 +1,10 @@
+import sys
 import unittest
+from pathlib import Path
 
-from registration import InvalidPhoneError, RegistrationError, RegistrationService, SmsError
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules" / "user-registration"))
+
+from registration import InvalidPhoneError, RegistrationError, RegistrationService, SmsError  # noqa: E402
 
 
 class Gateway:
