@@ -1,13 +1,26 @@
+"""Автоматические тесты модуля material-catalog (каталог материалов).
+
+Файл лежит в общей папке tests репозитория.
+Запуск из корня репозитория:
+    python -m unittest discover -s tests -p "test_catalog.py" -v
+"""
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parents[1]
+for name in ("material-catalog", "material_catalog"):
+    module_dir = ROOT / "modules" / name
+    if module_dir.is_dir():
+        sys.path.insert(0, str(module_dir))
+        break
+else:
+    raise ImportError("Не найдена папка модуля каталога в modules/")
 
-import catalog  # noqa: E402
-from catalog import (  # noqa: E402
+import catalog  # noqa: E402  # type: ignore
+from catalog import (  # noqa: E402  # type: ignore
     DataFileError, MaterialNotFound, ValidationError,
 )
 
