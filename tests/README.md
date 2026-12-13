@@ -1,5 +1,4 @@
 # Тестирование библиотеки
-
 ## ПЗ № 7. Ручное тестирование
 
 | Участник | Модуль другого разработчика | Тест-кейсы | Тестовые данные | Результаты |
@@ -30,3 +29,9 @@ python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
 ```bash
 python3 -B -m unittest discover -s tests -p test_registration.py -v
 ```
+
+
+- [Тест-кейсы](manual/test-cases/user-registration.md)
+- [Результаты прогона](manual/test-results/user-registration-run-01.md)
+- [BUG-01](manual/bug-reports/BUG-01.md)
+
