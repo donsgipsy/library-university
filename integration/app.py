@@ -35,7 +35,7 @@ def handle_catalog():
         for item in materials:
             print(f"{item['id']}: {item['title']} — {item['author']} ({item['published_at']})")
         if not materials:
-            print('Материалы не найдены')
+            print('Материалы не найдены. Измените ключевые слова или фильтры и повторите поиск.')
             return
         material_id = input('ID для просмотра (Enter — назад): ').strip()
         if material_id:
