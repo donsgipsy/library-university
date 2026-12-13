@@ -89,6 +89,10 @@ def handle_bookmarks(service):
             service.add_bookmark(user_id, material_id)
             print('Закладка добавлена')
         else:
+            confirmation = input('Удалить материал из закладок? (да/нет): ').strip().lower()
+            if confirmation not in ('да', 'y'):
+                print('Удаление отменено')
+                return
             service.remove_bookmark(user_id, material_id)
             print('Закладка удалена')
     else:
