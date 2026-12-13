@@ -10,32 +10,43 @@ def print_material(material):
     print(f'статус: {material.status}')
     print(f'материал создан: {material.created_at}')
     print(f"материал опубликован: {material.published_at or '-'}")
+def ask(prompt, current='', allow_clear=False):
+    suffix = f' [{current}]' if current else ''
+    value = input(f'{prompt}{suffix}: ')
+    if allow_clear and value.strip() == '-':
+        return ''
+    return value if value.strip() else current
 def run():
     print('модуль публикации материалов')
     service = MaterialPublicationService()
     print('создание черновика')
-    title = input('введите название материала: ')
-    content = input('введите содержание материала: ')
-    description = input('введите описание материала (нажмите enter для пропуска): ')
-    category = input('введите категорию материала: ')
-    files_input = input('введите пути к файлам через запятую (enter для пропуска): ')
-    files = [f.strip() for f in files_input.split(',') if f.strip()] if files_input else []
-    try:
-        material = service.save_draft(title, content, description, category, files)
-        print(f'\nчерновик сохранен, id: {material.id}')
-        print_material(material)
-    except ValidationError as e:
-        print(f"{e}")
-        return
+    title = content = description = category = files_input = ''
+    while True:
+        title = ask('введите название материала', title)
+        content = ask('введите содержание материала', content)
+        description = ask('введите описание материала (enter для пропуска, - чтобы очистить)', description, True)
+        category = ask('введите категорию материала', category)
+        files_input = ask('введите пути к файлам через запятую (enter для пропуска, - чтобы убрать файлы)', files_input, True)
+        files = [f.strip() for f in files_input.split(',') if f.strip()]
+        try:
+            material = service.save_draft(title, content, description, category, files)
+            break
+        except ValidationError as e:
+            print(e)
+            if input('исправить ввод? (y/n): ').strip().lower() != 'y':
+                print('ввод отменён')
+                return
+    print(f'\nчерновик сохранен, id: {material.id}')
+    print_material(material)
     print('публикация материала')
     choice = input('опубликовать материал? (y/n): ').strip().lower()
     if choice == 'y':
         try:
             published = service.publish_material(material.id)
-            print(f'материал опубликован')
+            print('материал опубликован')
             print_material(published)
         except ValidationError as e:
-            print(f"\n{e}")
+            print(f'\n{e}')
     else:
         print('материал остался в черновиках')
 if __name__ == '__main__':
