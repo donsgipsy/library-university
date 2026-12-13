@@ -6,4 +6,4 @@
 
 - [Тест-кейсы](manual/test-cases/user-registration.md)
 - [Результаты прогона](manual/test-results/user-registration-run-01.md)
-- [BUG-02](manual/bug-reports/BUG-02.md)
+- [BUG-01](manual/bug-reports/BUG-01.md)
