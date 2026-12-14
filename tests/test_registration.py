@@ -1,10 +1,13 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules" / "user-registration"))
 
-from registration import InvalidPhoneError, RegistrationError, RegistrationService, SmsError  # noqa: E402
+from registration import (  # noqa: E402
+    InvalidPhoneError, RegistrationError, RegistrationService, SmsError, main,
+)
 
 
 class Gateway:
@@ -24,6 +27,16 @@ class RegistrationTests(unittest.TestCase):
         self.gateway = Gateway()
         self.service = RegistrationService(self.gateway, lambda: self.now)
         self.phone = "+79991234567"
+
+    def test_exit_at_sms_code_prompt(self):
+        for command in ("exit", "  EXIT  "):
+            with self.subTest(command=command):
+                with patch("builtins.input", side_effect=[self.phone, command]) as read_input, \
+                     patch("builtins.print"), \
+                     patch.object(RegistrationService, "confirm") as confirm:
+                    main()
+                self.assertEqual(read_input.call_count, 2)
+                confirm.assert_not_called()
 
     def test_success_and_single_use(self):
         self.service.request_code(self.phone)

@@ -121,7 +121,9 @@ def main():
         try:
             service.request_code(phone)
             while True:
-                code = input("Код из SMS (или новый для повторной отправки): ").strip()
+                code = input("Код из SMS (новый — отправить повторно, exit — выйти): ").strip()
+                if code.lower() == "exit":
+                    return
                 if code.lower() == "новый":
                     service.request_code(phone)
                     continue

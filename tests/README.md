@@ -4,7 +4,7 @@
 | Участник | Модуль другого разработчика | Тест-кейсы | Тестовые данные | Результаты |
 | --- | --- | --- | --- | --- |
 | Гринь Вероника | Каталог материалов Филимоновой Евгении | [16 сценариев каталога](manual/test-cases/grin.md) | [Наборы CAT-BASE и CAT-FILE](manual/test-data/grin-catalog.md) | [Журнал прогонов и дефекты](manual/test-results/grin-run-01.md) |
-| Лушникова Анна | Публикация материалов Хоптяной Марии | [Сценарии и покрытие](manual/test-cases/lushnikova.md) | [Предусловия и данные](manual/test-cases/lushnikova.md#предусловия-и-тестовые-данные) | [Журнал прогона](manual/test-results/lushnikova-run-01.md) |
+| Лушникова Анна | Публикация материалов Хоптяной Марии | [Сценарии и покрытие](manual/test-cases/lushnikova.md) | [Предусловия и данные](manual/test-cases/lushnikova.md#предусловия-и-тестовые-данные) | [Прогон 01](manual/test-results/lushnikova-run-01.md), [повторный прогон 02](manual/test-results/lushnikova-run-02.md) |
 
 По модулю публикации доступны [отчёт Лушниковой Анны](../docs/md/lushnikova-report.md), [BUG-PUB-01](manual/bug-reports/BUG-PUB-01.md) и [BUG-PUB-02](manual/bug-reports/BUG-PUB-02.md).
 
@@ -33,6 +33,7 @@ python3 -B -m unittest discover -s tests -p test_registration.py -v
 
 - [Тест-кейсы](manual/test-cases/user-registration.md)
 - [Результаты прогона](manual/test-results/user-registration-run-01.md)
+- [Проверка исправления BUG-01](manual/test-results/user-registration-run-02.md)
 - [BUG-01](manual/bug-reports/BUG-01.md)
 
 
