@@ -1,13 +1,11 @@
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from database import connect
-from materials import MaterialReader, MaterialWriter
-from users import UserWriter, UserReader
+from integration.database import connect
+from integration.materials import MaterialReader, MaterialWriter
+from integration.users import UserReader, UserWriter
+import pytest
 
-
+@pytest.mark.integration
 class InterfacesTest(unittest.TestCase):
     def setUp(self):
         self.db = connect(':memory:')

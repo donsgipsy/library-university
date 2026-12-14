@@ -2,8 +2,9 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules" / "user-registration"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "modules" / "user-registration"))
 
 from registration import (  # noqa: E402
     InvalidPhoneError, RegistrationError, RegistrationService, SmsError, main,
@@ -19,7 +20,6 @@ class Gateway:
         if self.error:
             raise self.error
         self.code = code
-
 
 class RegistrationTests(unittest.TestCase):
     def setUp(self):
@@ -38,6 +38,7 @@ class RegistrationTests(unittest.TestCase):
                 self.assertEqual(read_input.call_count, 2)
                 confirm.assert_not_called()
 
+    @pytest.mark.smoke
     def test_success_and_single_use(self):
         self.service.request_code(self.phone)
         self.assertEqual(len(self.gateway.code), 6)

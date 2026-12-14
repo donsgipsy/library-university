@@ -88,10 +88,10 @@ print(
 Команды для повторной проверки из корня репозитория.
 
 ```bash
-python3 -B -m unittest discover -s integration -p 'test_interfaces.py' -v
-python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
-python3 -B -m unittest discover -s tests -p test_registration.py -v
-python3 -B -m unittest discover -s modules/material-catalog/tests -v
+python3 -B -m unittest discover -s tests/automated -p test_integration_interfaces.py -v
+python3 -B -m unittest discover -s tests/automated -p test_bookmarks.py -v
+python3 -B -m unittest discover -s tests/automated -p test_registration.py -v
+python3 -B -m unittest discover -s tests/automated -p test_catalog.py -v
 ```
 
 На момент проверки прошли 54 теста. В том числе 2 теста интерфейсов SQLite, 8 тестов закладок, 4 теста регистрации и 40 тестов каталога. Публикация проверена через меню.
