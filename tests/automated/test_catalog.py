@@ -1,16 +1,11 @@
-"""Автоматические тесты модуля material-catalog (каталог материалов).
-
-Файл лежит в общей папке tests репозитория.
-Запуск из корня репозитория:
-    python -m unittest discover -s tests -p "test_catalog.py" -v
-"""
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 for name in ("material-catalog", "material_catalog"):
     module_dir = ROOT / "modules" / name
     if module_dir.is_dir():
@@ -44,8 +39,8 @@ class TempDataMixin:
                         encoding="utf-8")
         return path
 
-
 class CatalogListTests(unittest.TestCase):
+    @pytest.mark.smoke
     def test_only_published_materials_are_listed(self):
         ids = [m["id"] for m in catalog.get_catalog()]
         self.assertEqual(sorted(ids), [1, 2, 3, 4, 5])
@@ -59,7 +54,6 @@ class CatalogListTests(unittest.TestCase):
         item = catalog.get_catalog()[0]
         self.assertEqual(set(item), {"id", "title", "author", "published_at",
                                      "category", "description"})
-
 
 class SearchTests(unittest.TestCase):
     def test_single_keyword(self):
@@ -86,7 +80,6 @@ class SearchTests(unittest.TestCase):
 
     def test_draft_is_not_found_by_search(self):
         self.assertEqual(catalog.get_catalog(query="Машинное обучение"), [])
-
 
 class FilterTests(unittest.TestCase):
     def test_by_category(self):
@@ -128,7 +121,6 @@ class FilterTests(unittest.TestCase):
     def test_date_from_after_date_to(self):
         with self.assertRaises(ValidationError):
             catalog.get_catalog(date_from="2026-12-01", date_to="2026-01-01")
-
 
 class GetMaterialTests(unittest.TestCase):
     def test_full_material(self):
@@ -172,7 +164,6 @@ class SummaryAndCategoriesTests(unittest.TestCase):
     def test_categories_only_from_published(self):
         self.assertEqual(catalog.get_categories(),
                          ["Аналитика", "Базы данных", "Программирование"])
-
 
 class DataValidationTests(TempDataMixin, unittest.TestCase):
     def test_valid_file_is_loaded(self):
