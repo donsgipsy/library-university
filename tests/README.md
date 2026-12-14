@@ -33,6 +33,7 @@ python3 -B -m unittest discover -s tests -p test_registration.py -v
 
 - [Тест-кейсы](manual/test-cases/user-registration.md)
 - [Результаты прогона](manual/test-results/user-registration-run-01.md)
+- [Проверка исправления BUG-01](manual/test-results/user-registration-run-02.md)
 - [BUG-01](manual/bug-reports/BUG-01.md)
 
 
