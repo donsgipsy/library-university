@@ -332,4 +332,6 @@
 
 14.12.2026 запустила тесты в Ubuntu (WSL 2) с Python 3.12.3 и pytest 9.2.0 в рабочей копии ветки `veronika` на базе коммита `eea3c8b`. Прошли 63 теста в полном наборе, 4 в smoke, 59 в наборе без smoke и 2 в интеграционном. [Команды и результаты](../../tests/README.md#пз--8-локальные-прогоны-и-проверка-ветки).
 
-Настроила `features.yml` для веток `feature/**` и `veronika`. Workflow использует Ubuntu, Python 3.12 и запускает тесты без smoke. В отдельном чистом окружении Ubuntu установка зависимостей прошла успешно, как и все 59 тестов этого набора. Результат GitHub Actions предстоит зафиксировать после отправки изменений в репозиторий. [Файл workflow](../../.github/workflows/features.yml).
+Настроила `features.yml` для веток `feature/**` и `veronika`. Workflow использует Ubuntu, Python 3.12 и запускает тесты без smoke. В отдельном чистом окружении Ubuntu установка зависимостей прошла успешно, как и все 59 тестов этого набора. [Файл workflow](../../.github/workflows/features.yml).
+
+Прогон `Feature tests` от 14.12.2026 в GitHub Actions завершился со статусом Success после пуша коммита `fb83ed0` в `veronika`. Прошли 59 тестов и 23 подпроверки. Фильтр исключил 4 smoke-теста. Pytest сообщил время выполнения 0,50 с. [Прогон GitHub Actions](https://github.com/donsgipsy/library-university/actions/runs/49301536197).
