@@ -14,20 +14,61 @@
 
 Сценарий «публикация → каталог» затрагивает два модуля и относится к командной части ПЗ № 7. [Описание](manual/test-cases/grin-e2e.md) и [результат технического прогона](manual/test-results/grin-e2e-run-01.md).
 
-## Автоматические проверки закладок
+## ПЗ № 8. Командный интеграционный тест (задание 6)
 
-[Ранее написанные тесты закладок](test_bookmarks.py) проверяют операции модуля закладок. Для запуска используются стандартная библиотека `unittest` и SQLite в памяти. Команда из корня репозитория:
+[`test_material_shared_after_publication`](automated/test_integration_interfaces.py) автоматизирует чтение опубликованного материала по ID, часть шага 4 сценария [TC-GRIN-E2E-01](manual/test-cases/grin-e2e.md). `MaterialWriter` создаёт черновик в SQLite в памяти. Тест проверяет, что `MaterialReader` не выдаёт черновик и после публикации читает название и список вложений из той же базы. Поиск по названию через общее меню проверяется в [сквозном прогоне ПЗ № 7](manual/test-results/grin-e2e-run-01.md).
+
+Запуск из корня репозитория:
 
 ```bash
-python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
+python3 -B -m unittest discover -s tests/automated -p test_integration_interfaces.py -v
+```
+
+Локальный прогон до переноса файла, 14.12.2026 в Ubuntu, Python 3.12.3, коммит `eea3c8b`: оба теста интерфейсов прошли.
+
+Полный набор автоматизированных тестов:
+
+```bash
+python3 -B -m unittest discover -s tests/automated
+```
+
+## ПЗ № 8. Локальные прогоны и проверка ветки
+
+Для запуска из корня репозитория в Ubuntu создайте виртуальное окружение и установите зависимости. [Зависимости тестов](../requirements-dev.txt).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+```
+
+Прогон 14.12.2026 выполнен в Ubuntu (WSL 2), Python 3.12.3, pytest 9.2.0. Проверена рабочая копия ветки `veronika` с локальными изменениями на базе коммита `eea3c8b`.
+
+| Набор | Команда из корня репозитория | Прошло | Исключено фильтром |
+| --- | --- | ---: | ---: |
+| Полный | `python -B -m pytest -q` | 63 | 0 |
+| Smoke | `python -B -m pytest -m smoke -q` | 4 | 59 |
+| Без smoke | `python -B -m pytest -m "not smoke" -q` | 59 | 4 |
+| Интеграционный | `python -B -m pytest -m integration -q` | 2 | 61 |
+
+В полный прогон и прогон без smoke вошли 23 успешно выполненных подпроверки `unittest.subTest`. В smoke входят добавление закладки, просмотр списка опубликованных материалов, публикация с вложением и успешная регистрация.
+
+Workflow `Feature tests` настроен на пуш в `veronika` и `feature/**`. Установка зависимостей и запуск без smoke повторены в отдельном чистом окружении Ubuntu, все 59 выбранных тестов прошли. Удалённый прогон ожидается после публикации изменений. [Конфигурация workflow](../.github/workflows/features.yml).
+
+## Автоматические проверки закладок
+
+[Ранее написанные тесты закладок](automated/test_bookmarks.py) проверяют операции модуля закладок. Для запуска используются стандартная библиотека `unittest` и SQLite в памяти. Команда из корня репозитория:
+
+```bash
+python3 -B -m unittest discover -s tests/automated -p test_bookmarks.py -v
 ```
 
 ## Автоматические проверки регистрации
 
-[Тесты регистрации](test_registration.py) запускаются из корня репозитория.
+[Тесты регистрации](automated/test_registration.py) запускаются из корня репозитория.
 
 ```bash
-python3 -B -m unittest discover -s tests -p test_registration.py -v
+python3 -B -m unittest discover -s tests/automated -p test_registration.py -v
 ```
 
 

@@ -3,11 +3,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-MODULE_DIR = Path(__file__).resolve().parents[1] / 'modules' / 'material-publication'
+import pytest
+
+MODULE_DIR = Path(__file__).resolve().parents[2] / 'modules' / 'material-publication'
 sys.path.insert(0, str(MODULE_DIR))
 from services import MaterialPublicationService
 from validators import ValidationError
 MAX_SIZE = 50 * 1024 * 1024
+
 class MaterialPublicationTests(unittest.TestCase):
     def setUp(self):
         self.service = MaterialPublicationService()
@@ -26,6 +29,7 @@ class MaterialPublicationTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.save(**kwargs)
         self.assertEqual(self.service.get_all_materials(), [])
+    @pytest.mark.smoke
     def test_01_publish_with_file(self):
         path = self.make_file('test.pdf')
         material = self.service.publish_material(self.save(files=[path]).id)
