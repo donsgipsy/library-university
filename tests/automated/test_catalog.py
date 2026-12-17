@@ -58,7 +58,7 @@ class CatalogListTests(unittest.TestCase):
 class SearchTests(unittest.TestCase):
     def test_single_keyword(self):
         titles = [m["title"] for m in catalog.get_catalog(query="sql")]
-        self.assertEqual(titles, ["НЕПРАВИЛЬНОЕ НАЗВАНИЕ"])
+        self.assertEqual(titles, ["Основы SQL для начинающих"])
 
     def test_case_insensitive(self):
         self.assertEqual(catalog.get_catalog(query="PYTHON"), catalog.get_catalog(query="python"))
