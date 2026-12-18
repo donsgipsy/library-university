@@ -53,7 +53,7 @@ python -m pip install -r requirements-dev.txt
 
 В полный прогон и прогон без smoke вошли 23 успешно выполненных подпроверки `unittest.subTest`. В smoke входят добавление закладки, просмотр списка опубликованных материалов, публикация с вложением и успешная регистрация.
 
-Workflow `Feature tests` настроен на пуш в `veronika` и `feature/**`. Установка зависимостей и запуск без smoke повторены в отдельном чистом окружении Ubuntu, все 59 выбранных тестов прошли. Удалённый прогон GitHub Actions Workflow `Feature tests` успешно выполнен на ветке `veronika`, коммит `19796a1`. Результат: Success. [Ссылка на успешный прогон](https://github.com/donsgipsy/library-university/actions/runs/49301536197).
+Workflow `Feature tests` настроен на пуш в `veronika` и `feature/**`. Установка зависимостей и запуск без smoke повторены в отдельном чистом окружении Ubuntu, все 59 выбранных тестов прошли. Удалённый прогон GitHub Actions Workflow `Feature tests` успешно выполнен на ветке `veronika`, коммит `19796a1`. Результат: Success. [Ссылка на успешный прогон](https://github.com/donsgipsy/library-university/actions/runs/49303107094).
 
 ## Автоматические проверки закладок
 

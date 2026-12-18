@@ -1789,8 +1789,65 @@ python3 -B integration/app.py
 
 Команда собрала требования к порталу, описала варианты использования и организовала репозиторий. В ПЗ № 5 реализованы четыре модуля, в ПЗ № 6 они подключены к единому консольному меню. Итоговая сборка запускается и выполняет основные операции каждого модуля. Следующий этап — связать хранилища для общего пользовательского сценария и опубликовать интеграционную ветку.
 
-## 11. ПЗ № 8. Командный интеграционный тест
+## 11. ПЗ № 8. Автоматизированное тестирование и непрерывная интеграция
+
+### 11.1. Командный интеграционный тест
 
 В задании 6 использован тест [`test_material_shared_after_publication`](../tests/automated/test_integration_interfaces.py). Он проверяет взаимодействие `MaterialWriter` и `MaterialReader` через одну SQLite-базу в памяти. До публикации черновик недоступен читателю. После публикации по ID доступны название и вложения. Это покрывает доступность материала для чтения по ID из шага 4 [TC-GRIN-E2E-01](../tests/manual/test-cases/grin-e2e.md) по ФТ-10 и ФТ-3. Результат поиска в общем меню зафиксирован в [отдельном сквозном прогоне ПЗ № 7](../tests/manual/test-results/grin-e2e-run-01.md).
 
 В локальном прогоне 14.12.2026 на коммите `eea3c8b` оба теста интерфейсов прошли. Окружение и команда запуска приведены в [инструкции по тестированию](../tests/README.md#пз--8-командный-интеграционный-тест-задание-6).
+
+### 11.2. Структура и охват автоматизированных тестов
+
+В пяти файлах каталога `tests/automated/` собраны тесты четырёх модулей и двух интерфейсов общей SQLite-базы. Существующие тесты `unittest` выполняются через pytest. В `pytest.ini` заданы каталог сбора и метки `smoke` и `integration`. Зависимости закреплены в `requirements-dev.txt` (pytest 9.2.0). Виртуальное окружение и кеши исключены из Git.
+
+Связь существующих автотестов с ручными проверками ПЗ № 7:
+
+- Закладки (8 тестов, ФТ-4) — TC-FILIM-01, 02 и 03 соответствуют проверкам `test_add_bookmark`, `test_add_duplicate_bookmark` и `test_get_user_bookmarks`. Покрыты добавление, отказ при повторе и выборка закладок пользователя. [Тесты закладок](../tests/automated/test_bookmarks.py).
+- Каталог (40 тестов, ФТ-3) — TC-GRIN-03, 04 и 14 связаны с `test_by_category`, `test_by_author_partial` и `test_draft_is_not_available`. Проверяются фильтры категории и автора и недоступность черновика. [Тесты каталога](../tests/automated/test_catalog.py).
+- Регистрация (5 тестов, ФТ-1) — TC-REG-01, 08 и 10 соответствуют `test_success_and_single_use`, `test_exit_at_sms_code_prompt` и `test_expiry_boundary`. Проверяются успешное подтверждение, завершение по команде exit и граница срока действия кода. [Тесты регистрации](../tests/automated/test_registration.py).
+- Публикация (8 тестов, ФТ-10 и ФТ-11) — PUB-02, PUB-07B и PUB-07C соответствуют `test_08_draft_without_publication`, `test_06_size_equal_limit` и `test_07_size_above_limit`. Проверяются черновик и граница допустимого размера вложения. [Тесты публикации](../tests/automated/test_material_publication.py).
+
+Интеграционный набор содержит два теста взаимодействия интерфейсов пользователей и материалов. Быстрый набор smoke включает добавление закладки, получение списка опубликованных материалов, успешную регистрацию и публикацию с вложением.
+
+### 11.3. Политика CI и защита main
+
+| Событие | Workflow / job | Команда |
+| --- | --- | --- |
+| Push в feature/** и veronika | features.yml / feature-tests | python -B -m pytest -m "not smoke" -q |
+| PR в main | pr.yml / quality | python -m pytest -q |
+| Push в main | smoke.yml / smoke | python -m pytest -m smoke -q |
+
+Все три workflow используют ubuntu-latest, Python 3.12 и устанавливают зависимости командой `python -m pip install -r requirements-dev.txt`. Полный набор охватывает smoke и интеграционные тесты.
+
+GitHub Ruleset «Protect main» активен. Для изменений в main требуется Pull Request, одно одобрение и успешный статус проверки `quality`. Успешный общий PR № 15 проверила Филимонова Евгения. Перед слиянием команда дождалась прохождения quality и одобрения. [Правило защиты](https://github.com/donsgipsy/library-university/rules/29716506), [правила работы](../CONTRIBUTING.md), [общий PR № 15](https://github.com/donsgipsy/library-university/pull/15).
+
+### 11.4. Локальные и удалённые результаты
+
+18.12.2026 на коммите `c303be1` в отдельной копии main под Ubuntu (WSL 2) с Python 3.12.3 и pytest 9.2.0 повторно прошли все 63 теста, включая 23 подпроверки. Smoke — 4 теста, набор без smoke — 59, интеграционный набор — 2. Команды запуска приведены в [tests/README.md](../tests/README.md).
+
+| Событие / набор | Коммит | Статус и ссылка |
+| --- | --- | --- |
+| Локальный полный запуск | c303be1 | 63 passed, 23 subtests |
+| Push в veronika | fb83ed0 | [Success, 59 passed](https://github.com/donsgipsy/library-university/actions/runs/49301536197) |
+| Повторный push в veronika | 19796a1 | [Success](https://github.com/donsgipsy/library-university/actions/runs/49303107094) |
+| Общий PR в main, № 15 | 0fc53ae | [Success, 63 passed](https://github.com/donsgipsy/library-university/actions/runs/49825367689) |
+| Push в main после PR № 15 | 5b34c89 | [Success, 4 passed](https://github.com/donsgipsy/library-university/actions/runs/49899335698) |
+| Демонстрация: feature/**, отказ | a8a2db7 | [Failed, 1 failed, 58 passed](https://github.com/donsgipsy/library-university/actions/runs/50155368604) |
+| Демонстрация: PR № 17, отказ | a8a2db7 | [Failed, 1 failed, 62 passed](https://github.com/donsgipsy/library-university/actions/runs/50155966127) |
+| Демонстрация: feature/**, исправление | 122ed6c | [Success, 59 passed](https://github.com/donsgipsy/library-university/actions/runs/50157182658) |
+| Демонстрация: PR № 17, исправление | 122ed6c | [Success, 63 passed](https://github.com/donsgipsy/library-university/actions/runs/50157193372) |
+| Последний проверенный push в main | c303be1 | [Success, 4 passed](https://github.com/donsgipsy/library-university/actions/runs/50258787180) |
+
+В ветке feature/ci-failure-demo в тесте `SearchTests.test_single_keyword` временно заменили ожидаемое название «Основы SQL для начинающих» на «НЕПРАВИЛЬНОЕ НАЗВАНИЕ». Исходный код приложения сохранился. Feature tests и PR quality завершились с кодом 1. При таком статусе активное правило защиты main не допускает слияние. Следующим коммитом восстановили исходное ожидание, оба прогона стали зелёными, Анна одобрила PR и исправленную версию слили в main коммитом `37f8742`. Ссылки на оба состояния сохранены в [PR № 17](https://github.com/donsgipsy/library-university/pull/17).
+
+### 11.5. Индивидуальный вклад
+
+| Участник | Задания и выполненная работа | Подтверждение |
+| --- | --- | --- |
+| Гринь Вероника | Задания 6, 7 и 10. Перенос тестов, связь с TC, настройки pytest, smoke и integration, features.yml и фиксация CI. | [PR № 13](https://github.com/donsgipsy/library-university/pull/13), [отчёт](md/grin-report.md) |
+| Лушникова Анна | Задания 9, 11 и 12. Правила CI, pr.yml и smoke.yml. Одобрение PR № 17 и № 18. | [PR № 14](https://github.com/donsgipsy/library-university/pull/14), [отчёт](md/lushnikova-report.md) |
+| Хоптяная Мария | Задания 13 и 14. Общий PR, полный CI, защита main, проверка smoke. | [PR № 15](https://github.com/donsgipsy/library-university/pull/15), [отчёт](md/khoptyanaya-report.md) |
+| Филимонова Евгения | Задания 15 и 16. Сбой и восстановление CI, одобрение PR № 15, обновление журнала и проверка main. | [PR № 17](https://github.com/donsgipsy/library-university/pull/17), [PR № 18](https://github.com/donsgipsy/library-university/pull/18), [PR № 19](https://github.com/donsgipsy/library-university/pull/19), [отчёт](md/filimonova-report.md) |
+
+Взаимную проверку изменений дополнительно подтверждают одобрения Вероники в PR № 16 и № 19. Итоговый проверенный коммит исходников — `c303be1`. Сквозной сценарий поиска опубликованного через общее меню материала остаётся в журнале ПЗ № 7 с дефектом BUG-GRIN-04.
