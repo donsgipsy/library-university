@@ -464,7 +464,7 @@ python main.py show 3
 
 ### Обновление записи о прогоне Вероники в tests/README.md
 
-В рамках ПЗ 8 была обновлена запись в `tests/README.md`, относящаяся к результату Вероники: вместо ожидающего подтверждения удалённого прогона указан подтверждённый успешный запуск workflow `Feature tests` для ветки `veronika`, коммит `19796a1`: [подтверждённый запуск Вероники](https://github.com/donsgipsy/library-university/actions/runs/49301536197).
+В рамках ПЗ 8 была обновлена запись в `tests/README.md`, относящаяся к результату Вероники: вместо ожидающего подтверждения удалённого прогона указан подтверждённый успешный запуск workflow `Feature tests` для ветки `veronika`, коммит `19796a1`: [подтверждённый запуск Вероники](https://github.com/donsgipsy/library-university/actions/runs/49303107094).
 
 Это изменение было оформлено отдельным [PR №18](https://github.com/donsgipsy/library-university/pull/18) и объединено с `main`. Коммит слияния: [48193d4](https://github.com/donsgipsy/library-university/commit/48193d4).
 
