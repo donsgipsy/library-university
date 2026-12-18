@@ -436,3 +436,57 @@ python main.py show 3
 - [Тест-кейсы и покрытие](../../tests/manual/test-cases/filimonova.md)
 - [Журнал прогонов](../../tests/manual/test-results/filimonova-run-01.md)
 - [Навигация и запуск](../../tests/README.md)
+
+## 12. Непрерывная интеграция: демонстрация сбоя и восстановление (ПЗ 8)
+
+### Цель и подготовка
+
+В рамках ПЗ 8 проверена работа GitHub Actions при намеренном отказе автоматизированного теста и после его исправления. Работа выполнялась в отдельной ветке [`feature/ci-failure-demo`](https://github.com/donsgipsy/library-university/tree/feature/ci-failure-demo), созданной от актуальной на тот момент ветки `main`. Для демонстрации использован тест `SearchTests.test_single_keyword` в `tests/automated/test_catalog.py`; код приложения не изменялся.
+
+### Демонстрация сбоя CI
+
+В коммите [a8a2db7](https://github.com/donsgipsy/library-university/commit/a8a2db7) ожидаемое название материала `Основы SQL для начинающих` было временно заменено заведомо неверным значением. После публикации ветки проверки GitHub Actions обнаружили ошибку теста. Демонстрация выполнена в [PR №17](https://github.com/donsgipsy/library-university/pull/17).
+
+Результаты четырёх запусков, связанных с PR №17:
+
+| Запуск | Workflow | Результат |
+|---|---|---|
+| [Запуск 1 — PR quality](https://github.com/donsgipsy/library-university/actions/runs/50155966127/job/154665826267?pr=17) | `PR quality` | Ошибка при намеренно неверном ожидаемом значении |
+| [Запуск 2 — Feature tests](https://github.com/donsgipsy/library-university/actions/runs/50155368604/job/154663716370?pr=17) | `Feature tests` | Ошибка при намеренно неверном ожидаемом значении |
+| [Запуск 3 — Feature tests](https://github.com/donsgipsy/library-university/actions/runs/50157182658/job/154670116422?pr=17) | `Feature tests` | Успешно после исправления |
+| [Запуск 4 — PR quality](https://github.com/donsgipsy/library-university/actions/runs/50157193372/job/154670151457?pr=17) | `PR quality` | Успешно после исправления |
+
+Таким образом, отдельно зафиксированы падения обоих workflow и их успешные повторные проверки после исправления.
+
+### Исправление и слияние PR №17
+
+Отдельным коммитом [122ed6c](https://github.com/donsgipsy/library-university/commit/122ed6c) восстановлено правильное ожидаемое значение теста. После повторного запуска проверки завершились успешно. PR №17 прошёл ревью и был объединён с `main`. Коммит слияния: [37f8742](https://github.com/donsgipsy/library-university/commit/37f8742).
+
+### Обновление записи о прогоне Вероники в tests/README.md
+
+В рамках ПЗ 8 была обновлена запись в `tests/README.md`, относящаяся к результату Вероники: вместо ожидающего подтверждения удалённого прогона указан подтверждённый успешный запуск workflow `Feature tests` для ветки `veronika`, коммит `19796a1`: [подтверждённый запуск Вероники](https://github.com/donsgipsy/library-university/actions/runs/49301536197).
+
+Это изменение было оформлено отдельным [PR №18](https://github.com/donsgipsy/library-university/pull/18) и объединено с `main`. Коммит слияния: [48193d4](https://github.com/donsgipsy/library-university/commit/48193d4).
+
+### Проверка актуальной main
+
+После слияния PR №18 локальная ветка `main` была синхронизирована с `origin/main` командой `git pull --ff-only origin main`. На актуальном коммите [48193d4](https://github.com/donsgipsy/library-university/commit/48193d4) выполнен полный локальный прогон:
+
+```bash
+python -B -m pytest -q
+```
+
+Результат: **63 passed**, включая **23 успешно пройденных subtests**.
+
+Дополнительно на коммите `48193d4` успешно выполнен workflow [Smoke main](https://github.com/donsgipsy/library-university/actions/runs/50164652844). Таким образом, успешный локальный полный прогон и удалённая smoke-проверка относятся к актуальной на момент проверки версии `main`.
+
+### Итог
+
+В ходе ПЗ 8 продемонстрировано, что GitHub Actions обнаруживает ошибку в тесте и повторно выполняет проверки после её исправления. Исправленный PR №17 и документационный PR №18 объединены с основной веткой. Для актуальной `main` подтверждены успешный полный локальный прогон (**63 passed, 23 subtests**) и успешный `Smoke main` на коммите `48193d4`.
+
+### Материалы
+
+- [Тест каталога](../../tests/automated/test_catalog.py).
+- [PR №17: демонстрация сбоя и восстановления CI](https://github.com/donsgipsy/library-university/pull/17).
+- [PR №18: обновление документации о прогоне Вероники](https://github.com/donsgipsy/library-university/pull/18).
+- [Smoke main на коммите 48193d4](https://github.com/donsgipsy/library-university/actions/runs/50164652844).
