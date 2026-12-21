@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, integration]
 
 permissions:
   contents: read
@@ -54,17 +54,17 @@ jobs:
           done
 
       - name: Save verified image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         run: docker save -o library-university.tar library-university:ci
 
       - name: Upload verified image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: verified-image
           path: library-university.tar
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ github.ref_name == 'integration' && 14 || 1 }}
           compression-level: 0
 
   publish:
