@@ -38,7 +38,7 @@ jobs:
             1 1 1 2 \
             2 invalid-phone \
             3 '' '' '' '' '' 2 \
-            4 'CI sample' 'Test content' 'Test description' 'Test category' '' y \
+            4 'CI sample' 'Test content' 'Test description' 'Test category' 'CI Author' '' y \
             0 | docker run --rm -i library-university:ci | tee console.log
 
           for expected in \
