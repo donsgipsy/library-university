@@ -1,4 +1,5 @@
 # Тестирование библиотеки
+
 ## ПЗ № 7. Ручное тестирование
 
 | Участник | Модуль другого разработчика | Тест-кейсы | Тестовые данные | Результаты |
@@ -71,14 +72,13 @@ python3 -B -m unittest discover -s tests/automated -p test_bookmarks.py -v
 python3 -B -m unittest discover -s tests/automated -p test_registration.py -v
 ```
 
-
 - [Тест-кейсы](manual/test-cases/user-registration.md)
 - [Результаты прогона](manual/test-results/user-registration-run-01.md)
 - [Проверка исправления BUG-01](manual/test-results/user-registration-run-02.md)
 - [BUG-01](manual/bug-reports/BUG-01.md)
 
-
 **Проверяемый модуль:** модуль закладок (`bookmarks`), разработчик — Гринь Вероника, `modules/bookmarks`
+
 **Требования:** ФТ-4, UC-4.1 (добавление), UC-4.2 (просмотр), UC-4.3 (удаление)
 
 | Файл | Назначение |
@@ -87,3 +87,47 @@ python3 -B -m unittest discover -s tests/automated -p test_registration.py -v
 | [manual/test-results/filimonova-run-01.md](manual/test-results/filimonova-run-01.md) | журнал прогона 01: ожидаемое и фактическое поведение, статусы, сводка |
 | [manual/bug-reports/](manual/bug-reports/) | баг-репорты `BUG-FILIMONOVA-01 … 05` |
 
+## ПЗ № 9. Запуск автоматических тестов в Docker
+
+Для изолированного запуска актуальных автоматических тестов проекта создан отдельный файл `Dockerfile.test`.
+
+Тестовый Docker-образ собирается на основе Python 3.12 slim. Для установки тестовых зависимостей используется файл `requirements-dev.txt`. В образ включаются исходный код проекта и автоматические тесты.
+
+### Сборка тестового образа
+
+Команда выполняется из корня репозитория:
+
+```powershell
+docker build -f Dockerfile.test -t library-university:test .
+```
+
+### Запуск автоматических тестов
+
+```powershell
+docker run --rm library-university:test
+```
+
+### Результаты успешного запуска
+
+Выполнен полный набор автоматических тестов ПЗ № 8.
+
+Результат:
+- 63 теста пройдены успешно;
+- 23 под-теста пройдены успешно;
+- код завершения процесса — `0`.
+
+### Проверка неуспешного запуска
+
+Для проверки обработки ошибки и ненулевого кода завершения выполнена команда:
+
+```powershell
+docker run --rm library-university:test python -c "import sys; sys.exit(1)"
+```
+
+Ожидаемый результат:
+- процесс завершается с кодом `1`;
+- Docker возвращает ненулевой код завершения.
+
+### Итог
+
+Тестовый Docker-образ успешно собирается. Автоматические тесты запускаются внутри контейнера. Проверены оба сценария завершения процесса: успешный (код `0`) и неуспешный (код `1`).

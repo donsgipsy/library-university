@@ -1,5 +1,6 @@
 """Общее меню библиотеки."""
 
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -116,7 +117,8 @@ def handle_bookmarks(service):
 
 
 def main():
-    database = Database(str(APP_DIR / 'bookmarks-demo.db'))
+    db_path = os.environ.get('BOOKMARKS_DB_PATH') or str(APP_DIR / 'bookmarks-demo.db')
+    database = Database(db_path)
     try:
         bookmarks_service = BookmarksService(BookmarkRepository(database.connection))
         registration_service = RegistrationService(ConsoleSmsGateway())
