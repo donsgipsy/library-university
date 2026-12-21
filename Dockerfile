@@ -13,5 +13,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt \
 COPY integration/ ./integration/
 COPY modules/ ./modules/
 
+RUN chown -R appuser:appuser /app/modules/material-catalog
+
 USER appuser
 CMD ["python", "-B", "integration/app.py"]
