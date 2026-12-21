@@ -20,6 +20,7 @@ from modules.bookmarks.repository import BookmarkRepository
 from modules.bookmarks.service import BookmarksService
 from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
 from services import MaterialPublicationService
+from publication_storage import save_published_material
 from validators import ValidationError
 
 
@@ -64,13 +65,28 @@ def handle_publication(service):
         content = input('Содержание: ')
         description = input('Описание: ')
         category = input('Категория: ')
-        files = [path.strip() for path in input('Пути к файлам через запятую: ').split(',') if path.strip()]
-        material = service.save_draft(title, content, description, category, files)
+        author = input('Автор: ').strip()
+
+        files = [
+            path.strip()
+            for path in input('Пути к файлам через запятую: ').split(',')
+            if path.strip()
+        ]
+
+        if not author:
+            raise ValueError('Необходимо указать автора.')
+
+        material = service.save_draft(
+            title, content, description, category, files
+        )
         print(f'Черновик создан, ID: {material.id}')
+
         if input('Опубликовать? (y/n): ').strip().lower() == 'y':
-            service.publish_material(material.id)
-            print('Материал опубликован')
-    except (ValidationError, OSError) as exc:
+            published = service.publish_material(material.id)
+            save_published_material(published, author)
+            print('Материал опубликован и добавлен в каталог')
+
+    except (ValidationError, OSError, ValueError) as exc:
         print(f'Ошибка публикации: {exc}')
 
 
