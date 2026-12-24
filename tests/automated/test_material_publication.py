@@ -36,6 +36,7 @@ class MaterialPublicationTests(unittest.TestCase):
         self.assertEqual(material.status, 'published')
         self.assertIsNotNone(material.published_at)
         self.assertEqual(material.files, [path])
+    @pytest.mark.smoke
     def test_02_empty_title(self):
         self.assert_rejected(title='')
     def test_03_wrong_format(self):
