@@ -11,3 +11,6 @@ Thumbs.db
 __pycache__/
 /integration/bookmarks-demo.db
 /integration/bookmarks-demo.db-*
+
+.venv/
+.pytest_cache/

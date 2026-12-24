@@ -10,6 +10,34 @@ python3 -B integration/app.py
 
 Пункт `0` завершает программу. [Текст практического задания](../source_material/md/ПИ_ПЗ6.md).
 
+## Запуск в Docker (ПЗ 9)
+
+В рабочем образе используется Python 3.12. Приложение работает в терминале
+и использует стандартную библиотеку, поэтому сетевые порты не требуются.
+Из корня репозитория:
+
+```bash
+docker build -t library-university:pz9 .
+docker run --rm -it --mount source=library-bookmarks,target=/data library-university:pz9
+```
+
+Выберите пункт `0`, чтобы завершить программу. При повторном запуске с тем
+же именованным томом `library-bookmarks` закладки сохраняются.
+Переменная `BOOKMARKS_DB_PATH` задаёт путь к базе закладок. В контейнере это
+`/data/bookmarks-demo.db`, а при обычном запуске используется прежний
+`integration/bookmarks-demo.db`.
+
+Для проверки запуска в CI без TTY передайте пункт выхода на стандартный
+ввод и проверьте вывод главного меню и код завершения:
+
+```bash
+printf '0\n' | docker run --rm -i library-university:pz9
+```
+
+SQLite работает внутри процесса Python, каталог читает учебный JSON.
+Для текущей сборки достаточно одного контейнера и именованного тома.
+Отдельная СУБД и Docker Compose понадобятся при появлении отдельного сервиса.
+
 ## Участники, модули и ветки
 
 В таблице указаны исходные ветки и коммиты, в которых видно вклад участников в общий код. Каждый модуль доступен через указанный пункт `integration/app.py`.
@@ -88,10 +116,10 @@ print(
 Команды для повторной проверки из корня репозитория.
 
 ```bash
-python3 -B -m unittest discover -s integration -p 'test_interfaces.py' -v
-python3 -B -m unittest discover -s tests -p test_bookmarks.py -v
-python3 -B -m unittest discover -s tests -p test_registration.py -v
-python3 -B -m unittest discover -s modules/material-catalog/tests -v
+python3 -B -m unittest discover -s tests/automated -p test_integration_interfaces.py -v
+python3 -B -m unittest discover -s tests/automated -p test_bookmarks.py -v
+python3 -B -m unittest discover -s tests/automated -p test_registration.py -v
+python3 -B -m unittest discover -s tests/automated -p test_catalog.py -v
 ```
 
 На момент проверки прошли 54 теста. В том числе 2 теста интерфейсов SQLite, 8 тестов закладок, 4 теста регистрации и 40 тестов каталога. Публикация проверена через меню.

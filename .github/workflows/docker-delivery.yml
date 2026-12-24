@@ -1,0 +1,105 @@
+name: Docker delivery
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, integration]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Run all tests in Docker
+        run: |
+          docker build -f Dockerfile.test -t library-university-tests:ci .
+          docker run --rm library-university-tests:ci
+
+      - name: Build runtime image
+        run: |
+          docker build -t library-university:ci \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+
+      - name: Smoke-test console menu
+        run: |
+          printf '%s\n' \
+            1 1 1 2 \
+            2 invalid-phone \
+            3 '' '' '' '' '' 2 \
+            4 'CI sample' 'Test content' 'Test description' 'Test category' 'CI Author' '' y \
+            0 | docker run --rm -i library-university:ci | tee console.log
+
+          for expected in \
+            'Закладка добавлена' \
+            'Ошибка регистрации:' \
+            'SQL — язык запросов к реляционным базам данных.' \
+            'Материал опубликован' \
+            '0. Выход'; do
+            if ! grep -Fq -- "$expected" console.log; then
+              echo "Missing console output: $expected" >&2
+              exit 1
+            fi
+          done
+
+      - name: Save verified image
+        if: github.event_name == 'push'
+        run: docker save -o library-university.tar library-university:ci
+
+      - name: Upload verified image
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-image
+          path: library-university.tar
+          if-no-files-found: error
+          retention-days: ${{ github.ref_name == 'integration' && 14 || 1 }}
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify-image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-image
+
+      - name: Load verified image
+        run: docker load -i library-university.tar
+
+      - name: Publish and record GHCR digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          image="$repository:sha-$GITHUB_SHA"
+          docker tag library-university:ci "$image"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$image" | tee docker-push.log
+          digest=$(sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}) size: [0-9]+$/\1/p' docker-push.log)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          {
+            printf '### Published image\n\n'
+            printf -- '- Commit: `%s`\n' "$GITHUB_SHA"
+            printf -- '- Tag: `%s`\n' "$image"
+            printf -- '- Pull by digest: `docker pull %s@%s`\n' "$repository" "$digest"
+          } >> "$GITHUB_STEP_SUMMARY"

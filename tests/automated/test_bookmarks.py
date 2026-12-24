@@ -1,10 +1,10 @@
 
 import unittest
 import sqlite3
+import pytest
 
 from modules.bookmarks.repository import BookmarkRepository
 from modules.bookmarks.service import BookmarksService
-
 
 class TestBookmarksService(unittest.TestCase):
 
@@ -28,6 +28,7 @@ class TestBookmarksService(unittest.TestCase):
     def tearDown(self):
         self.connection.close()
 
+    @pytest.mark.smoke
     def test_add_bookmark(self):
         self.service.add_bookmark(1, 10)
 
