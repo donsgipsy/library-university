@@ -1,65 +1,46 @@
 # Доставка и запуск Docker-образа
 
-## 1. Общая информация
+## 1. Опубликованные версии
 
-Приложение `library-university` опубликовано в GitHub Container Registry (GHCR).
+Приложение `library-university` опубликовано в GitHub Container Registry (GHCR) для `linux/amd64`. На Mac с ARM64 Docker использует эмуляцию при запуске с `--platform linux/amd64`. [Пакет в GHCR](https://github.com/donsgipsy/library-university/pkgs/container/library-university)
 
-Репозиторий образа:
-
-`ghcr.io/donsgipsy/library-university`
-
-Для проверки использовался образ с digest:
-
-`sha256:3be807063997d70c0df5cb4a25c9490bb38e70b3ae8e1eb00f63817660fd2e5e`
+| Версия | Тег | Digest | Проверка |
+| --- | --- | --- | --- |
+| Опубликованная сборка `main` на коммите `02afb97` | `sha-02afb97d3c7f12c4add0f3fcfb1728049a90f726` | `sha256:c959786a702a0b763ddb45b99ba0fb211cbb282f87aacc1dc25f7b58d47cef38` | [Docker delivery](https://github.com/donsgipsy/library-university/actions/runs/51323960686) и [повторный сквозной прогон](../../tests/manual/test-results/grin-e2e-run-01.md#повторная-проверка-исправления-в-пз-9) |
+| Сборка `5bfb83e`, которую проверила Мария | `sha-5bfb83eca2b3c70bfb8e2ad1a2078a0de47fb4d9` | `sha256:3be807063997d70c0df5cb4a25c9490bb38e70b3ae8e1eb00f63817660fd2e5e` | [Docker delivery](https://github.com/donsgipsy/library-university/actions/runs/50869849073) и [индивидуальный отчёт Марии](../../docs/md/khoptyanaya-report.md) |
 
 ## 2. Загрузка Docker-образа
 
-Образ был загружен на MacBook без сборки из исходного кода:
+Для загрузки готовой сборки укажите digest. Так Docker получит именно ту версию, которая была проверена.
 
-```bash
-docker pull --platform linux/amd64 ghcr.io/donsgipsy/library-university@sha256:3be807063997d70c0df5cb4a25c9490bb38e70b3ae8e1eb00f63817660fd2e5e
+```sh
+docker pull --platform linux/amd64 ghcr.io/donsgipsy/library-university@sha256:c959786a702a0b763ddb45b99ba0fb211cbb282f87aacc1dc25f7b58d47cef38
 ```
-
-Загрузка завершилась успешно. Архитектура опубликованного образа — `linux/amd64`. На MacBook с ARM64 использовалась эмуляция платформы AMD64.
 
 ## 3. Запуск приложения
 
-Для запуска с дополнительными ограничениями безопасности используются следующие параметры:
+Приложение работает в терминале без сетевых портов. Следующая команда включает дополнительные ограничения безопасности.
 
-```bash
-docker run --rm -it \
-  --platform linux/amd64 \
-  --read-only \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges \
-  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  -v library-data:/data \
-  -v library-catalog:/app/modules/material-catalog \
-  ghcr.io/donsgipsy/library-university@sha256:3be807063997d70c0df5cb4a25c9490bb38e70b3ae8e1eb00f63817660fd2e5e
+```sh
+docker run --rm -it --platform linux/amd64 --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m -v library-bookmarks:/data -v library-catalog:/app/modules/material-catalog ghcr.io/donsgipsy/library-university@sha256:c959786a702a0b763ddb45b99ba0fb211cbb282f87aacc1dc25f7b58d47cef38
 ```
 
-После запуска отображается главное меню приложения:
-
-1. Закладки.
-2. Регистрация.
-3. Каталог.
-4. Публикация материала.
-0. Выход.
+После запуска появится меню с закладками, регистрацией, каталогом и публикацией материала. Пункт `0` завершает программу.
 
 ## 4. Хранение данных
 
 Для хранения данных используются именованные Docker volumes:
 
-- `library-data` — данные SQLite.
-- `library-catalog` — JSON-каталог опубликованных материалов.
+- `library-bookmarks` — SQLite-база закладок. Путь по умолчанию в контейнере — `/data/bookmarks-demo.db`. Его задаёт переменная окружения `BOOKMARKS_DB_PATH`.
+- `library-catalog` — JSON-каталог опубликованных материалов в `/app/modules/material-catalog`.
 
-Корневая файловая система контейнера работает в режиме только для чтения. Запись выполняется в выделенные тома.
+При запуске с `--read-only` корневая файловая система доступна только для чтения, запись выполняется в выделенные тома. Данные демонстрационной регистрации и неопубликованные черновики хранятся в памяти процесса.
 
-Именованные тома сохраняются после удаления контейнера, поэтому данные не пропадают при обычном завершении работы приложения.
+Чтобы сохранить закладки и опубликованные материалы после пересоздания контейнера, используйте те же имена томов при следующем запуске.
 
 ## 5. Проверка безопасности
 
-В ходе проверки были рассмотрены следующие параметры:
+Мария проверила параметры запуска образа `5bfb83e`.
 
 - запуск приложения от пользователя `appuser`, а не `root`;
 - отключение привилегированного режима;
@@ -79,7 +60,7 @@ docker run --rm -it \
 
 ## 6. Функциональная проверка
 
-На опубликованном Docker-образе были проверены:
+Мария скачала образ `5bfb83e` на MacBook ARM64 и вручную прошла перечисленные ниже сценарии.
 
 - запуск приложения и отображение главного меню;
 - работа закладок;
@@ -93,7 +74,17 @@ docker run --rm -it \
 
 Дополнительно публикация материала и его отображение в каталоге были успешно проверены при запуске контейнера с усиленными настройками безопасности.
 
-## 7. Остановка приложения
+На сборке `02afb97` повторили сквозной сценарий `TC-GRIN-E2E-01` на Windows с Docker Desktop, Docker Engine 29.8.2 и контейнером Linux amd64. Запись с ID 7 нашлась по названию и открылась с полным текстом. После перезапуска процесса запись снова нашлась и открылась. Оба запуска завершились с кодом 0. [Журнал проверки](../../tests/manual/test-results/grin-e2e-run-01.md#повторная-проверка-исправления-в-пз-9)
+
+## 7. Доставка через GitHub Actions
+
+В [Docker delivery](../../.github/workflows/docker-delivery.yml) тестовый образ запускает полный набор pytest. Затем workflow собирает рабочий образ и выполняет отдельную сквозную smoke-проверку консольного меню.
+
+- Для Pull Request в `main` выполняются проверки образа.
+- При push в `integration` проверенный образ сохраняется в артефакт `verified-image`. Его можно загрузить через `docker load -i library-university.tar` после распаковки ZIP.
+- При push в `main` успешный образ передаётся в job публикации. Тег с хешем коммита и команда загрузки по digest появляются в сводке прогона.
+
+## 8. Остановка приложения
 
 Для завершения работы необходимо выбрать пункт `0` в главном меню.
 

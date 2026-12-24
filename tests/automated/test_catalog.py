@@ -56,6 +56,7 @@ class CatalogListTests(unittest.TestCase):
                                      "category", "description"})
 
 class SearchTests(unittest.TestCase):
+    @pytest.mark.smoke
     def test_single_keyword(self):
         titles = [m["title"] for m in catalog.get_catalog(query="sql")]
         self.assertEqual(titles, ["Основы SQL для начинающих"])

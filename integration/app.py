@@ -21,19 +21,20 @@ from modules.bookmarks.repository import BookmarkRepository
 from modules.bookmarks.service import BookmarksService
 from registration import ConsoleSmsGateway, RegistrationError, RegistrationService
 from services import MaterialPublicationService
-from publication_storage import save_published_material
+from publication_storage import CATALOG_FILE, catalog_read_path, save_published_material
 from validators import ValidationError
 
 
-def handle_catalog():
+def handle_catalog(data_path=CATALOG_FILE):
     try:
         query = input('Поиск (Enter — все материалы): ').strip()
         category = input('Категория (Enter — все): ').strip()
         author = input('Автор (Enter — все): ').strip()
         date_from = input('Дата с YYYY-MM-DD (Enter — без ограничения): ').strip()
         date_to = input('Дата по YYYY-MM-DD (Enter — без ограничения): ').strip()
+        source = catalog_read_path(data_path)
         materials = get_catalog(query=query, category=category, author=author,
-                                date_from=date_from, date_to=date_to)
+                                date_from=date_from, date_to=date_to, path=source)
         for item in materials:
             print(f"{item['id']}: {item['title']} — {item['author']} ({item['published_at']})")
         if not materials:
@@ -41,7 +42,7 @@ def handle_catalog():
             return
         material_id = input('ID для просмотра (Enter — назад): ').strip()
         if material_id:
-            material = get_material(material_id)
+            material = get_material(material_id, path=source)
             print(f"\n{material['title']}\n{material['content']}")
     except CatalogError as exc:
         print(f'Ошибка каталога: {exc}')
@@ -60,7 +61,7 @@ def handle_registration(service):
         return None
 
 
-def handle_publication(service):
+def handle_publication(service, data_path=CATALOG_FILE):
     try:
         title = input('Название: ')
         content = input('Содержание: ')
@@ -84,7 +85,7 @@ def handle_publication(service):
 
         if input('Опубликовать? (y/n): ').strip().lower() == 'y':
             published = service.publish_material(material.id)
-            save_published_material(published, author)
+            save_published_material(published, author, data_path)
             print('Материал опубликован и добавлен в каталог')
 
     except (ValidationError, OSError, ValueError) as exc:
@@ -118,6 +119,7 @@ def handle_bookmarks(service):
 
 def main():
     db_path = os.environ.get('BOOKMARKS_DB_PATH') or str(APP_DIR / 'bookmarks-demo.db')
+    catalog_path = Path(os.environ.get('CATALOG_DATA_PATH') or CATALOG_FILE)
     database = Database(db_path)
     try:
         bookmarks_service = BookmarksService(BookmarkRepository(database.connection))
@@ -146,9 +148,9 @@ def main():
             elif choice == '2':
                 handle_registration(registration_service)
             elif choice == '3':
-                handle_catalog()
+                handle_catalog(catalog_path)
             elif choice == '4':
-                handle_publication(publication_service)
+                handle_publication(publication_service, catalog_path)
             else:
                 print('Неизвестный пункт меню')
     except (EOFError, KeyboardInterrupt):
