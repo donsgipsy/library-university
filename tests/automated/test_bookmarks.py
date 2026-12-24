@@ -62,7 +62,6 @@ class TestBookmarksService(unittest.TestCase):
 
         self.assertEqual(bookmarks, [])
 
-    @pytest.mark.smoke
     def test_remove_bookmark(self):
         self.service.add_bookmark(1, 10)
 

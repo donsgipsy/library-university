@@ -67,7 +67,6 @@ class RegistrationTests(unittest.TestCase):
         self.assertFalse(self.service.users)
         self.assertFalse(self.service.challenges)
 
-    @pytest.mark.smoke
     def test_five_failures_lock_even_after_resend(self):
         self.service.request_code(self.phone)
         wrong = "000000" if self.gateway.code != "000000" else "111111"

@@ -1,25 +1,22 @@
 import unittest
 
-import pytest
-
 from integration.database import connect
 from integration.materials import MaterialReader, MaterialWriter
 from integration.users import UserReader, UserWriter
+import pytest
 
-
+@pytest.mark.integration
 class InterfacesTest(unittest.TestCase):
     def setUp(self):
         self.db = connect(':memory:')
         self.addCleanup(self.db.close)
 
-    @pytest.mark.integration
     def test_user_shared_between_interfaces(self):
         user = UserWriter(self.db).create('+79991234567')
         self.assertEqual(UserWriter(self.db).get_by_phone(user['phone']), user)
         self.assertTrue(UserReader(self.db).exists(user['id']))
         self.assertFalse(UserReader(self.db).exists(user['id'] + 1))
 
-    @pytest.mark.integration
     def test_material_shared_after_publication(self):
         writer, reader = MaterialWriter(self.db), MaterialReader(self.db)
         material_id = writer.create({'title': 'SQL', 'author': 'Автор', 'content': 'Текст',
